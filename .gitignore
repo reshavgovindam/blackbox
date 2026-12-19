@@ -1,0 +1,39 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Private execution records
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+backend/data/
+*.log
+
+# Frontend
+node_modules/
+.next/
+out/
+dist/
+
+# Rust
+target/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+*.egg-info/
+build/
