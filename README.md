@@ -59,7 +59,7 @@ Program ID:
 
 ## Verified testing baseline
 
-- 151 passing Python tests
+- 156 passing Python tests
 - 53 passing Rust tests
 - 6 passing frontend route smoke checks
 - Successful frontend production build
