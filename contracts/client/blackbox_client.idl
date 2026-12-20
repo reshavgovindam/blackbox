@@ -1,0 +1,71 @@
+
+!@sails: 2.0.2
+
+service Blackbox@0x5d531c9f3dbcb271 {
+    functions {
+        AuthorizePublisher(publisher: ActorId) -> Result<(), RegistryError>;
+        @query
+        GetByExecution(publisher: ActorId, execution_id: [u8; 16]) -> Option<EvidenceCommitment>;
+        @query
+        GetCommitment(commitment_id: u64) -> Option<EvidenceCommitment>;
+        @query
+        IsAuthorizedPublisher(publisher: ActorId) -> bool;
+        @query
+        ListCommitments(after_id: u64, limit: u32) -> Result<[EvidenceCommitment], RegistryError>;
+        @query
+        Owner() -> ActorId;
+        RegisterCommitment(input: CommitmentInput) -> Result<EvidenceCommitment, RegistryError>;
+        RevokePublisher(publisher: ActorId) -> Result<(), RegistryError>;
+        @query
+        TotalCommitments() -> u64;
+        @query
+        TotalPublishers() -> u32;
+        @query
+        VerifyCommitment(commitment_id: u64, input: CommitmentInput) -> Result<bool, RegistryError>;
+    }
+    types {
+        struct CommitmentInput {
+            execution_id: [u8; 16],
+            merkle_root: [u8; 32],
+            chain_head: [u8; 32],
+            event_count: u64,
+            protocol_version: u16,
+        }
+        struct EvidenceCommitment {
+            commitment_id: u64,
+            execution_id: [u8; 16],
+            merkle_root: [u8; 32],
+            chain_head: [u8; 32],
+            event_count: u64,
+            protocol_version: u16,
+            publisher: ActorId,
+            block_height: u32,
+        }
+        enum RegistryError {
+            Unauthorized,
+            InvalidExecutionId,
+            InvalidMerkleRoot,
+            InvalidChainHead,
+            InvalidEventCount,
+            UnsupportedProtocolVersion,
+            DuplicateCommitment,
+            CommitmentNotFound,
+            RegistryCapacityReached,
+            PublisherCapacityReached,
+            PublisherAlreadyAuthorized,
+            PublisherNotAuthorized,
+            CannotRevokeOwner,
+            InvalidPublisher,
+            InvalidPageSize,
+        }
+    }
+}
+
+program BlackboxClient {
+    constructors {
+        Create();
+    }
+    services {
+        Blackbox@0x5d531c9f3dbcb271,
+    }
+}
