@@ -29,9 +29,17 @@ class EventRecorder:
         payload["event_metadata"] = payload.pop("metadata")
 
         try:
-            await self.session.execute(
-                text("BEGIN IMMEDIATE")
-            )
+            dialect = self.session.get_bind().dialect.name
+            if dialect == "sqlite":
+                await self.session.execute(text("BEGIN IMMEDIATE"))
+            elif dialect == "postgresql":
+                # Serialize event writes before allocating global sequence IDs.
+                # Keep ownership, event, and integrity in the same transaction.
+                await self.session.execute(
+                    text("LOCK TABLE execution_events IN SHARE ROW EXCLUSIVE MODE")
+                )
+            else:
+                raise RuntimeError("Unsupported event database")
 
             execution_id = str(record.execution_id)
             owner = await self.session.get(ExecutionOwnership, execution_id)

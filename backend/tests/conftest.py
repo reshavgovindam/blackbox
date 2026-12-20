@@ -1,17 +1,50 @@
+import os
+from uuid import uuid4
+
 import httpx
 import pytest_asyncio
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
     create_async_engine,
 )
 
 import app.models
+from app.db.postgres import postgres_url
 from app.db.session import Base, get_db
 from app.main import app
 
 
 @pytest_asyncio.fixture
 async def session_factory(tmp_path):
+    pg_test_url = os.getenv("BLACKBOX_TEST_POSTGRES_URL")
+    if pg_test_url:
+        # A new randomly named schema per test; never clear the public schema.
+        schema = "bbtest_" + uuid4().hex
+        url = postgres_url(pg_test_url)
+        admin = create_async_engine(url, pool_pre_ping=True)
+        try:
+            async with admin.begin() as connection:
+                await connection.execute(text(f'CREATE SCHEMA "{schema}"'))
+            engine = create_async_engine(
+                url,
+                connect_args={"options": f"-c search_path={schema}"},
+                isolation_level="READ COMMITTED",
+                pool_size=3,
+                max_overflow=2,
+            )
+            try:
+                async with engine.begin() as connection:
+                    await connection.run_sync(Base.metadata.create_all)
+                yield async_sessionmaker(engine, expire_on_commit=False)
+            finally:
+                await engine.dispose()
+                async with admin.begin() as connection:
+                    await connection.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
+        finally:
+            await admin.dispose()
+        return
+
     database_path = tmp_path / "test_blackbox.db"
 
     engine = create_async_engine(

@@ -35,3 +35,4 @@ websockets==17.4
 
 argon2-cffi==25.1.0
 email-validator==2.2.0
+psycopg[binary]>=3.2,<4

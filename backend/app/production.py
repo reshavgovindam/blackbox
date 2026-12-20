@@ -1,7 +1,6 @@
 """Single-worker hosted demo entrypoint with fail-closed startup."""
 import asyncio
 import os
-from pathlib import Path
 
 import uvicorn
 
@@ -15,10 +14,12 @@ def validate_environment() -> None:
         raise RuntimeError("Legacy access is forbidden")
     if os.getenv("BLACKBOX_ALLOW_REGISTRATION") == "1":
         raise RuntimeError("Public registration must remain disabled")
-    if os.getenv("BLACKBOX_DATABASE_URL") != "sqlite+aiosqlite:////data/blackbox.db":
-        raise RuntimeError("Configure the persistent SQLite database URL")
-    if os.getenv("RAILWAY_VOLUME_MOUNT_PATH") != "/data" or not Path("/data").is_dir():
-        raise RuntimeError("Mount a Railway volume at /data")
+    from app.db.postgres import postgres_url
+
+    try:
+        postgres_url(os.getenv("BLACKBOX_DATABASE_URL", ""))
+    except ValueError:
+        raise RuntimeError("Configure a direct PostgreSQL database URL") from None
     if os.getenv("BLACKBOX_MODEL_PROVIDER") != "groq" or not os.getenv("GROQ_API_KEY"):
         raise RuntimeError("Configure hosted inference before starting")
 

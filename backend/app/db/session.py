@@ -9,16 +9,25 @@ from sqlalchemy.ext.asyncio import (
 from sqlalchemy.orm import DeclarativeBase
 
 from app.core.config import settings
+from app.db.postgres import postgres_url
 
 
 class Base(DeclarativeBase):
     pass
 
 
-engine = create_async_engine(
-    settings.database_url,
-    echo=False,
-)
+if settings.database_url.startswith(("postgresql://", "postgresql+psycopg://")):
+    engine = create_async_engine(
+        postgres_url(settings.database_url),
+        echo=False,
+        pool_pre_ping=True,
+        pool_size=3,
+        max_overflow=2,
+        pool_recycle=300,
+        isolation_level="READ COMMITTED",
+    )
+else:
+    engine = create_async_engine(settings.database_url, echo=False)
 
 
 if engine.url.get_backend_name() == "sqlite":
