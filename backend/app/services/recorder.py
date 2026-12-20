@@ -10,13 +10,15 @@ from app.crypto.chain import (
 )
 from app.crypto.hashing import hash_event
 from app.models.event import ExecutionEvent
+from app.models.identity import ExecutionOwnership
 from app.models.integrity import EventIntegrity
 from app.schemas.events import EventCreate, EventRecord
 
 
 class EventRecorder:
-    def __init__(self, session: AsyncSession):
+    def __init__(self, session: AsyncSession, workspace_id: str | None = None):
         self.session = session
+        self.workspace_id = workspace_id
 
     async def record(self, event: EventCreate) -> EventRecord:
         record = EventRecord(**event.model_dump())
@@ -30,6 +32,26 @@ class EventRecorder:
             await self.session.execute(
                 text("BEGIN IMMEDIATE")
             )
+
+            execution_id = str(record.execution_id)
+            owner = await self.session.get(ExecutionOwnership, execution_id)
+            if owner is not None:
+                if owner.workspace_id != self.workspace_id:
+                    raise PermissionError("Execution is owned by another workspace")
+            elif self.workspace_id is not None:
+                legacy = await self.session.scalar(
+                    select(ExecutionEvent.sequence)
+                    .where(ExecutionEvent.execution_id == execution_id)
+                    .limit(1)
+                )
+                if legacy is not None:
+                    raise PermissionError("Unowned historical execution cannot be claimed")
+                self.session.add(
+                    ExecutionOwnership(
+                        execution_id=execution_id,
+                        workspace_id=self.workspace_id,
+                    )
+                )
 
             statement = (
                 select(EventIntegrity)

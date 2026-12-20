@@ -1,9 +1,11 @@
+import { requireWorkspace } from "@/lib/blackbox/identity";
 import SiteHeader from "@/components/blackbox/SiteHeader";
 import { getPolicies } from "@/lib/blackbox/agents";
 
 export const dynamic = "force-dynamic";
 
 export default async function PoliciesPage() {
+  await requireWorkspace();
   const policies = await getPolicies().catch(() => null);
 
   const accounts = [

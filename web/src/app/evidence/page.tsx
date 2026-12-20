@@ -1,7 +1,12 @@
+import CommitmentPanel from "@/components/blackbox/CommitmentPanel";
+import EvidenceValue from "@/components/blackbox/EvidenceValue";
+import { eventCount, humanize, shortIdentifier } from "@/lib/blackbox/presentation";
+import { requireWorkspace } from "@/lib/blackbox/identity";
 import SiteHeader from "@/components/blackbox/SiteHeader";
 import { getIntegrity, listExecutions } from "@/lib/blackbox/api";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 90;
 
 function Fingerprint({
   hash,
@@ -27,7 +32,7 @@ function Fingerprint({
         ))}
       </div>
 
-      <code className="full-hash">{hash}</code>
+      <EvidenceValue key={hash} value={hash} label="full hash" />
     </>
   );
 }
@@ -35,8 +40,9 @@ function Fingerprint({
 export default async function EvidencePage({
   searchParams,
 }: {
-  searchParams: Promise<{ execution?: string }>;
+  searchParams: Promise<{ execution?: string; anchor?: string; publisher?: string }>;
 }) {
+  await requireWorkspace();
   const params = await searchParams;
 
   const page = await listExecutions(20).catch(() => null);
@@ -60,31 +66,33 @@ export default async function EvidencePage({
         <h1 className="specimen-title">The shape of <em>proof.</em></h1>
 
         <form className="evidence-search" action="/evidence">
-          <label htmlFor="execution-id">Execution ID</label>
+          <label htmlFor="execution-id">Select trace</label>
 
-          <input
-            id="execution-id"
-            name="execution"
-            defaultValue={selected}
-            list="known-executions"
-            required
-          />
-
-          <datalist id="known-executions">
+          <select id="execution-id" name="execution" defaultValue={selected ?? ""} required>
+            <option value="" disabled>Choose an execution</option>
+            {selected && !page?.executions.some((item) => item.execution_id === selected) && (
+              <option value={selected}>Selected trace · {shortIdentifier(selected)}</option>
+            )}
             {page?.executions.map((execution) => (
-              <option
-                key={execution.execution_id}
-                value={execution.execution_id}
-              >
-                {execution.agent_ids.join(", ")}
+              <option key={execution.execution_id} value={execution.execution_id}>
+                {execution.agent_ids.join(", ")} · {shortIdentifier(execution.execution_id)}
               </option>
             ))}
-          </datalist>
+          </select>
 
           <button className="experiment-submit">
             Verify evidence
           </button>
         </form>
+
+        <details className="lookup-disclosure">
+          <summary>Find by full execution ID</summary>
+          <form className="evidence-search" action="/evidence">
+            <label htmlFor="exact-execution">Exact ID</label>
+            <input id="exact-execution" name="execution" maxLength={36} required />
+            <button className="experiment-submit">Find evidence</button>
+          </form>
+        </details>
 
         {report ? (
           <>
@@ -96,18 +104,20 @@ export default async function EvidencePage({
                     ? "result-success"
                     : "result-blocked"
                 }>
-                  {report.status}
+                  {humanize(report.status)}
                 </h2>
               </div>
 
               <div>
                 <small>PROTECTED EVENTS</small>
-                <h2>{report.protected_events}/{report.total_events}</h2>
+                <h2>{report.protected_events === report.total_events && report.total_events > 0
+                  ? "All protected" : `${report.protected_events} of ${report.total_events}`}</h2>
+                <p className="verification-caption">{eventCount(report.total_events)} recorded</p>
               </div>
 
               <div>
                 <small>INTEGRITY ISSUES</small>
-                <h2>{report.issues.length}</h2>
+                <h2>{report.issues.length ? `${report.issues.length} found` : "None found"}</h2>
               </div>
             </section>
 
@@ -130,7 +140,7 @@ export default async function EvidencePage({
                 <ul>
                   {report.issues.map((issue, index) => (
                     <li key={index}>
-                      {issue.code}: {issue.message}
+                      <details><summary>{humanize(issue.code)}</summary><p>{issue.message}</p></details>
                     </li>
                   ))}
                 </ul>
@@ -143,6 +153,8 @@ export default async function EvidencePage({
                 has been independently anchored on Vara.
               </p>
             </section>
+            <CommitmentPanel report={report} check={params.anchor === "1"}
+              publisher={typeof params.publisher === "string" ? params.publisher : ""} />
           </>
         ) : (
           <p role="alert">No integrity report available for this execution.</p>

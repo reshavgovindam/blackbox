@@ -4,6 +4,7 @@ from sqlalchemy import case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.event import ExecutionEvent
+from app.models.identity import ExecutionOwnership
 from app.schemas.queries import (
     ExecutionPage,
     ExecutionSummary,
@@ -57,6 +58,7 @@ class Investigator:
         self,
         limit: int = 20,
         before_sequence: int | None = None,
+        workspace_id: str | None = None,
     ) -> ExecutionPage:
         first_sequence = func.min(
             ExecutionEvent.sequence
@@ -90,6 +92,16 @@ class Investigator:
             .order_by(first_sequence.desc())
             .limit(limit + 1)
         )
+
+        owner = select(ExecutionOwnership.execution_id).where(
+            ExecutionOwnership.execution_id == ExecutionEvent.execution_id
+        )
+        if workspace_id is None:
+            statement = statement.where(~owner.exists())
+        else:
+            statement = statement.where(
+                owner.where(ExecutionOwnership.workspace_id == workspace_id).exists()
+            )
 
         if before_sequence is not None:
             statement = statement.having(

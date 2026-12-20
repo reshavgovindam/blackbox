@@ -1,3 +1,5 @@
+import { eventCount, evidenceTime, shortIdentifier } from "@/lib/blackbox/presentation";
+import { requireWorkspace } from "@/lib/blackbox/identity";
 import SiteHeader from "@/components/blackbox/SiteHeader";
 import Link from "next/link";
 
@@ -13,6 +15,7 @@ export default async function Archive({
     q?: string;
   }>;
 }) {
+  await requireWorkspace();
   const params = await searchParams;
 
   const cursor = Number(params.before);
@@ -135,13 +138,8 @@ export default async function Archive({
               >
 
                 <div className="record-identity">
-                  <span className="section-label">
-                    {item.execution_id.slice(0, 8)}
-                  </span>
-
                   <h2>{item.agent_ids.join(", ")}</h2>
-
-                  <code>{item.execution_id}</code>
+                  <span className="trace-reference">Trace {shortIdentifier(item.execution_id)}</span>
                 </div>
 
                 <div className="record-imprint">
@@ -172,9 +170,10 @@ export default async function Archive({
                   </div>
 
                   <div className="imprint-labels">
-                    <span>{item.event_count} events</span>
-                    <span>{item.blocked_count} blocked</span>
-                    <span>{item.failed_count} failed</span>
+                    <span>{eventCount(item.event_count)}</span>
+                    {item.blocked_count > 0 && <span className="result-blocked">{item.blocked_count} blocked</span>}
+                    {item.failed_count > 0 && <span className="result-failed">{item.failed_count} failed</span>}
+                    {!item.blocked_count && !item.failed_count && <span>No blocked or failed events</span>}
                   </div>
                 </div>
 
@@ -182,10 +181,7 @@ export default async function Archive({
                   <small>LAST RECORDED</small>
 
                   <time dateTime={item.last_recorded_at}>
-                    {new Date(item.last_recorded_at)
-                      .toISOString()
-                      .slice(0, 19)
-                      .replace("T", " ")} UTC
+                    {evidenceTime(item.last_recorded_at)}
                   </time>
                 </div>
 
@@ -208,7 +204,7 @@ export default async function Archive({
             </Link>
 
             <span>
-              {records.length} of {page.count} loaded records
+              {query ? `${records.length} matching loaded records` : `${page.count} records on this page`}
             </span>
 
             {page.has_more && page.next_cursor != null ? (

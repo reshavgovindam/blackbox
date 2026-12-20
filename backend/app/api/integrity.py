@@ -10,6 +10,7 @@ from app.schemas.integrity import (
     IntegrityStatus,
 )
 from app.services.verifier import IntegrityVerifier
+from app.services.workspace_access import Scope, assert_execution_visible
 
 router = APIRouter(
     prefix="/api/v1/executions",
@@ -29,7 +30,9 @@ DatabaseSession = Annotated[
 async def verify_execution(
     execution_id: UUID,
     session: DatabaseSession,
+    scope: Scope,
 ) -> ExecutionIntegrityReport:
+    await assert_execution_visible(session, scope, execution_id)
     report = await IntegrityVerifier(session).verify(
         execution_id
     )

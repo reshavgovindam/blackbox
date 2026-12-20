@@ -63,5 +63,7 @@ def test_local_mode_without_token(
         raising=False,
     )
 
+    monkeypatch.setenv("BLACKBOX_LEGACY_LOCAL", "1")
+    monkeypatch.setenv("BLACKBOX_ENV", "development")
     response = secured_client.get("/api/v1/test")
     assert response.status_code == 200

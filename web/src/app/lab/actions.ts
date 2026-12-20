@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { requireWorkspace } from "@/lib/blackbox/identity";
 import { runAgent, type RunResult } from "@/lib/blackbox/agents";
 
 export type LabState = {
@@ -17,6 +18,9 @@ export async function executeAgent(
   _previous: LabState,
   formData: FormData,
 ): Promise<LabState> {
+  const { workspace } = await requireWorkspace();
+  if (workspace.role === "viewer") return { error: "Your role cannot initiate executions." };
+
   const input = inputSchema.safeParse({
     agent: formData.get("agent"),
     prompt: formData.get("prompt"),
@@ -37,7 +41,7 @@ export async function executeAgent(
   } catch {
     return {
       error:
-        "Execution unavailable. Check FastAPI and Ollama before retrying.",
+        "Execution unavailable. Check the API and configured model service before retrying.",
     };
   }
 }

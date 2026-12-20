@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { EventRecord } from "@/lib/blackbox/schemas";
+import EvidenceValue from "./EvidenceValue";
+import { evidenceTime, humanize } from "@/lib/blackbox/presentation";
 
 const PAGE_SIZE = 8;
 
@@ -210,9 +212,8 @@ export default function ExecutionOrbit({
           <canvas ref={canvas} aria-hidden="true" />
 
           <div className="orbit-core">
-            <small>EVENT</small>
-            <strong>{selected + 1}</strong>
-            <small>OF {events.length}</small>
+            <small>Selected event</small>
+            <strong>{humanize(active.event_type)}</strong>
           </div>
 
           {visible.map((event, index) => (
@@ -225,18 +226,17 @@ export default function ExecutionOrbit({
                 (selected === index + offset ? " selected" : "")
               }
               aria-pressed={selected === index + offset}
+              aria-label={`Event ${index + offset + 1}: ${humanize(event.event_type)}, ${event.status}`}
               style={{
                 left: positions[index].x + "%",
                 top: positions[index].y + "%",
               }}
               onClick={() => setSelected(index + offset)}
             >
-              <span className="node-marker">
-                {String(index + offset + 1).padStart(2, "0")}
-              </span>
+              <span className="node-marker" aria-hidden="true"><i /></span>
 
               <strong>
-                {event.event_type.replaceAll("_", " ")}
+                {humanize(event.event_type)}
               </strong>
 
               <small>{event.status}</small>
@@ -252,7 +252,7 @@ export default function ExecutionOrbit({
             Previous
           </button>
 
-          <span>Select an event to examine its evidence</span>
+          <span>Event {selected + 1} of {events.length}</span>
 
           <button
             disabled={selected === events.length - 1}
@@ -269,23 +269,23 @@ export default function ExecutionOrbit({
         </div>
 
         <h2>
-          {active.event_type.replaceAll("_", " ")}
+          {humanize(active.event_type)}
         </h2>
 
         <dl>
           <dt>Status</dt>
           <dd className={"status " + active.status}>
-            {active.status}
+            {humanize(active.status)}
           </dd>
 
           <dt>Agent</dt>
           <dd>{active.agent_id}</dd>
 
           <dt>Action</dt>
-          <dd>{active.action}</dd>
+          <dd>{humanize(active.action)}</dd>
 
           <dt>Recorded at</dt>
-          <dd>{active.recorded_at}</dd>
+          <dd><EvidenceValue key={active.event_id} value={active.recorded_at} label="exact time" preview={evidenceTime(active.recorded_at)} /></dd>
 
           {active.model_name && (
             <>
@@ -303,7 +303,9 @@ export default function ExecutionOrbit({
         </dl>
 
         <details>
-          <summary>Inspect event metadata</summary>
+          <summary>Inspect technical metadata</summary>
+          <p className="small-note">Action: <code>{active.action}</code></p>
+          <EvidenceValue key={active.event_id + "-id"} value={active.event_id} label="event ID" />
 
           <pre>
             {JSON.stringify(active.metadata, null, 2)}

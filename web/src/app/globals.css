@@ -1,6 +1,15 @@
 @import "tailwindcss";
 
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-regular.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; src: url("/fonts/cormorant-italic.woff") format("woff"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("/fonts/manrope-regular.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("/fonts/manrope-bold.woff") format("woff"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "DM Mono"; src: url("/fonts/dm-mono.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
+
 :root {
+  --display-font: "Cormorant Garamond", Georgia, serif;
+  --body-font: "Manrope", Arial, sans-serif;
+  --mono-font: "DM Mono", monospace;
   --background: #111613;
   --foreground: #e7eadb;
   --muted: #a0ad9b;
@@ -21,7 +30,7 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--body-font);
 }
 
 button, a, summary {
@@ -59,7 +68,7 @@ a {
 }
 
 .live-label, .section-label, small {
-  font-family: monospace;
+  font-family: var(--mono-font);
   font-size: 11px;
   letter-spacing: 0.08em;
   color: var(--muted);
@@ -79,11 +88,11 @@ a {
 }
 
 .editorial h1 {
-  font-family: Georgia, serif;
+  font-family: var(--display-font);
   font-weight: 400;
-  font-size: clamp(58px, 5.9vw, 96px);
-  line-height: 0.84;
-  letter-spacing: -0.075em;
+  font-size: clamp(58px, 5.3vw, 96px);
+  line-height: 0.86;
+  letter-spacing: -0.045em;
   margin: 32px 0;
 }
 
@@ -104,14 +113,14 @@ a {
 }
 
 .active-run h3 {
-  font-family: Georgia, serif;
+  font-family: var(--display-font);
   font-size: 27px;
   font-weight: 400;
   margin: 10px 0;
 }
 
 code {
-  font-family: monospace;
+  font-family: var(--mono-font);
   font-size: 11px;
   word-break: break-all;
   color: var(--muted);
@@ -191,7 +200,7 @@ code {
 }
 
 .orbit-core strong {
-  font-family: Georgia, serif;
+  font-family: var(--display-font);
   font-size: 40px;
   font-weight: 400;
 }
@@ -217,7 +226,7 @@ code {
   border: 1px solid #899e83;
   border-radius: 50%;
   background: #233025;
-  font-family: monospace;
+  font-family: var(--mono-font);
   box-shadow: 0 0 0 5px var(--background);
 }
 
@@ -266,7 +275,7 @@ code {
 }
 
 .event-inspector h2 {
-  font-family: Georgia, serif;
+  font-family: var(--display-font);
   font-size: 38px;
   font-weight: 400;
   line-height: 1;
@@ -279,7 +288,7 @@ code {
 }
 
 .event-inspector dt {
-  font-family: monospace;
+  font-family: var(--mono-font);
   font-size: 11px;
   color: var(--muted);
   text-transform: uppercase;
@@ -295,7 +304,7 @@ code {
 
 .status {
   text-transform: uppercase;
-  font-family: monospace;
+  font-family: var(--mono-font);
 }
 
 .status.success {
@@ -335,7 +344,7 @@ pre {
 }
 
 .trace-archive h2 {
-  font-family: Georgia, serif;
+  font-family: var(--display-font);
   font-size: 30px;
   font-weight: 400;
 }
@@ -380,7 +389,7 @@ pre {
 }
 
 .empty-state h1 {
-  font-family: Georgia, serif;
+  font-family: var(--display-font);
   font-size: 65px;
   line-height: 1;
   margin-bottom: 24px;
@@ -459,8 +468,8 @@ html {
 }
 
 .editorial h1 em {
-  font-size: .73em;
-  white-space: nowrap;
+  font-size: .9em;
+  white-space: normal;
 }
 
 .archive-records {
@@ -498,10 +507,10 @@ input:focus-visible {
 }
 
 .catalogue-intro h1 {
-  font-family: Georgia, serif;
+  font-family: var(--display-font);
   font-size: clamp(65px, 9vw, 150px);
   font-weight: 400;
-  letter-spacing: -.075em;
+  letter-spacing: -.045em;
   line-height: .88;
   margin: 28px 0 0;
 }
@@ -518,7 +527,7 @@ input:focus-visible {
 .catalogue-count {
   display: block;
   color: var(--foreground);
-  font-family: Georgia, serif;
+  font-family: var(--display-font);
   font-size: 76px;
   line-height: 1;
   margin-top: 24px;
@@ -569,7 +578,7 @@ input:focus-visible {
 }
 
 .record-identity h2 {
-  font-family: Georgia, serif;
+  font-family: var(--display-font);
   font-size: 32px;
   font-weight: 400;
   margin: 8px 0;
@@ -701,11 +710,11 @@ input:focus-visible {
 }
 
 .specimen-title {
-  font-family: Georgia, serif;
+  font-family: var(--display-font);
   font-size: clamp(52px, 7.5vw, 124px);
   font-weight: 400;
   line-height: .95;
-  letter-spacing: -.065em;
+  letter-spacing: -.035em;
   max-width: 1100px;
   margin: 36px 0 48px;
 }
@@ -829,7 +838,7 @@ button:disabled {
   place-items: center;
   width: 42%;
   aspect-ratio: 1;
-  font-family: monospace;
+  font-family: var(--mono-font);
   font-size: 13px;
   color: var(--accent);
 }
@@ -883,7 +892,7 @@ button:disabled {
 }
 
 .verification-strip h2 {
-  font-family: Georgia, serif;
+  font-family: var(--display-font);
   font-size: clamp(26px, 4vw, 65px);
   overflow-wrap: anywhere;
   font-weight: 400;
@@ -910,7 +919,7 @@ button:disabled {
 
 .fingerprint-grid h2,
 .evidence-issues h2 {
-  font: 400 36px Georgia, serif;
+  font: 400 36px var(--display-font);
   margin-bottom: 24px;
 }
 
@@ -968,7 +977,7 @@ button:disabled {
 
 .policy-matrix th {
   font-weight: 400;
-  font-family: monospace;
+  font-family: var(--mono-font);
 }
 
 .permission-open,
@@ -994,7 +1003,7 @@ button:disabled {
 
 .permission-open span,
 .permission-closed span {
-  font: 400 64px Georgia, serif;
+  font: 400 64px var(--display-font);
 }
 
 .policy-note {
@@ -1080,7 +1089,7 @@ button:disabled {
 }
 
 .foundry-inspector h2 {
-  font: 400 42px Georgia, serif;
+  font: 400 42px var(--display-font);
   margin: 20px 0;
 }
 
@@ -1093,7 +1102,7 @@ button:disabled {
 
 .foundry-metrics strong {
   display: block;
-  font: 400 66px Georgia, serif;
+  font: 400 66px var(--display-font);
   color: var(--accent);
 }
 
@@ -1114,7 +1123,7 @@ button:disabled {
 }
 
 .foundry-data dd {
-  font-family: monospace;
+  font-family: var(--mono-font);
   overflow-wrap: anywhere;
   margin-bottom: 22px;
 }
@@ -1133,3 +1142,194 @@ button:disabled {
     padding-inline: 0;
   }
 }
+
+/* Identity pages share BlackBox's editorial visual language. */
+.identity-screen {
+  min-height: 100vh;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 32px clamp(20px, 6vw, 84px);
+}
+.identity-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 20px;
+  font-weight: bold;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 24px;
+  margin-bottom: 80px;
+}
+.identity-brand button, .workspace-account button {
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 9px 12px;
+  background: transparent;
+  font-size: 12px;
+}
+.identity-panel {
+  display: grid;
+  grid-template-columns: 1fr 0.75fr;
+  gap: clamp(24px, 7vw, 100px);
+  align-items: start;
+}
+.identity-panel h1 {
+  margin: 24px 0;
+  font-family: var(--display-font);
+  line-height: 0.98;
+  font-weight: normal;
+  font-size: clamp(48px, 7vw, 90px);
+  letter-spacing: -0.045em;
+}
+.identity-panel h1 em { color: var(--accent); }
+.identity-panel p { color: var(--muted); line-height: 1.6; }
+.identity-form { display: grid; gap: 22px; padding-top: 30px; }
+.identity-form label { display: grid; gap: 8px; font-size: 13px; }
+.identity-form input, .identity-form select {
+  background: transparent;
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  padding: 13px 12px;
+  border-radius: 0;
+  width: 100%;
+  min-width: 0;
+}
+.identity-form select option { background: var(--background); }
+.identity-form .experiment-submit { width: 100%; }
+.identity-secondary { display: inline-block; color: var(--accent); margin-top: 24px; font-size: 13px; }
+.identity-member { border-top: 1px solid var(--border); margin-top: 40px; }
+.identity-form .identity-error { color: var(--danger); font-size: 13px; }
+.identity-message { border-left: 2px solid var(--accent); padding-left: 12px; }
+.workspace-account { display: flex; align-items: center; gap: 12px; font-size: 12px; }
+.workspace-account a { color: var(--accent); overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .identity-brand { margin-bottom: 40px; }
+  .identity-panel { grid-template-columns: 1fr; }
+  .workspace-account { flex-wrap: wrap; }
+}
+
+/* Visual edition: evidence stays intact, presentation is quieter. */
+body {
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.wordmark { letter-spacing: -.055em; font-size: 25px; }
+.site-links { gap: clamp(16px, 2vw, 32px); flex-wrap: wrap; }
+.site-links a { font-size: 13px; font-weight: 700; }
+.section-label, .live-label, small { font-size: 11px; letter-spacing: .065em; }
+.description { font-size: 14px; }
+.action-link, .experiment-submit, .catalogue-search button { font-weight: 700; }
+.action-link:hover, .experiment-submit:hover, .catalogue-search button:hover { background: #e5efca; }
+.editorial h1, .specimen-title, .catalogue-intro h1, .identity-panel h1 {
+  font-weight: 400;
+}
+.active-run h3 { font-size: 34px; line-height: 1.08; }
+.event-inspector h2 { font-size: clamp(34px, 3.3vw, 50px); letter-spacing: -.025em; }
+.trace-archive h2 { font-size: 36px; line-height: 1.12; }
+.archive-record strong { font: 400 29px/1.05 var(--display-font); overflow-wrap: anywhere; }
+.archive-record { gap: 9px; }
+.trace-reference { font: 400 11px/1.5 var(--mono-font); color: var(--muted); overflow-wrap: anywhere; }
+.record-identity h2 { font-size: 36px; line-height: 1.05; }
+.catalogue-count { font-size: 52px; }
+.catalogue-intro { padding-bottom: 36px; }
+.imprint-labels { font-size: 12px; }
+.record-time time { font-size: 12px; }
+.orbit-core {
+  width: clamp(102px, 12vw, 144px);
+  height: clamp(102px, 12vw, 144px);
+  padding: 12px;
+  text-align: center;
+  gap: 5px;
+}
+.orbit-core small { font-size: 9px; letter-spacing: .035em; text-transform: uppercase; }
+.orbit-core strong { font: 400 clamp(20px, 2vw, 29px)/.98 var(--display-font); }
+.node-marker { width: 30px; height: 30px; color: var(--accent); }
+.node-marker i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.orbit-node.pending .node-marker i { background: transparent; border: 1px solid currentColor; }
+.orbit-node.selected .node-marker { color: var(--background); }
+.orbit-node.selected.blocked .node-marker, .orbit-node.selected.failed .node-marker {
+  background: var(--danger);
+  color: var(--background);
+  box-shadow: 0 0 0 5px var(--background), 0 0 0 6px var(--danger);
+}
+.orbit-node strong { font-weight: 700; text-transform: none; }
+.orbit-node small { letter-spacing: .02em; text-transform: capitalize; }
+.status { font-family: var(--body-font); font-weight: 700; text-transform: none; }
+.evidence-value {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  font-size: 12px;
+}
+.evidence-value summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  list-style: none;
+  padding: 5px 0;
+}
+.evidence-value summary::-webkit-details-marker { display: none; }
+.evidence-value-preview { color: var(--foreground); overflow-wrap: anywhere; }
+.evidence-reveal { color: var(--accent); font-size: 11px; }
+.evidence-reveal::before { content: "+ "; }
+.evidence-value[open] .evidence-reveal::before { content: "− "; }
+.evidence-value-expanded { margin: 5px 0 8px; padding: 10px; background: #19221b; border-left: 1px solid var(--accent); }
+.evidence-value-expanded code { display: block; color: var(--foreground); overflow-wrap: anywhere; font-size: 12px; user-select: all; }
+.evidence-value-expanded button { border: 1px solid var(--border); padding: 5px 11px; margin-top: 8px; color: var(--accent); font-weight: 700; }
+.copy-message { display: block; color: var(--muted); font-size: 11px; }
+.copy-message:empty { display: none; }
+.event-inspector dd > .evidence-value { margin-top: -4px; }
+.evidence-search select {
+  background: #171f19;
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  padding: 16px;
+  flex: 1;
+  min-width: min(220px, 100%);
+  max-width: 100%;
+}
+.evidence-search option { background: var(--background); }
+.lookup-disclosure { margin: -14px 0 32px; border: 0; padding: 0; color: var(--muted); }
+.lookup-disclosure .evidence-search { margin: 16px 0 0; }
+.verification-strip h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.1; margin-top: 8px; }
+.verification-caption { color: var(--muted); font-size: 12px; margin-top: 6px; }
+.fingerprint-grid h2, .evidence-issues h2 { font-size: 42px; line-height: 1; }
+.foundry-metrics { gap: 20px; }
+.foundry-metrics strong { font-size: clamp(34px, 4vw, 50px); line-height: 1.12; }
+.foundry-data dd { font-family: var(--body-font); }
+.result-readable article { border-top: 1px solid var(--border); padding: 18px 0; }
+.result-readable h3 { font: 400 32px/1.1 var(--display-font); margin-bottom: 8px; }
+.experiment-chamber > h2 { font: 400 40px/1.1 var(--display-font); margin: 18px 0; }
+.result-readable p { margin: 5px 0; }
+.result-readable .result-balance { font: 400 38px/1.1 var(--display-font); color: var(--accent); }
+.result-disclosure { margin: 18px 0; }
+.result-disclosure pre { border: none; padding: 0; margin: 16px 0 0; }
+.policy-matrix th { font-family: var(--body-font); font-weight: 700; }
+.identity-brand { gap: 16px; }
+@media (max-width: 650px) {
+  .editorial h1 { font-size: clamp(60px, 13vw, 88px); }
+  .orbit-core { width: 100px; height: 100px; padding: 8px; }
+  .orbit-core strong { font-size: 20px; }
+  .orbit-core small { font-size: 8px; }
+  .orbit-node { width: 90px; }
+  .orbit-node strong { font-size: 10px; }
+  .orbit-node small { font-size: 9px; }
+  .orbit-controls span { font-size: 10px; text-align: center; }
+  .evidence-search { gap: 12px; }
+  .evidence-search input, .evidence-search select { min-width: 0; width: 100%; flex: 1 1 100%; }
+  .fingerprint-grid { gap: 24px; }
+}
+
+.anchor-panel { margin-top: 30px; }
+.anchor-panel h2 { margin: 26px 0 18px; }
+.anchor-panel > p { max-width: 820px; }
+.anchor-payload { margin: 22px 0; max-width: 840px; }
+.anchor-payload summary { color: var(--accent); }
+.anchor-payload p { margin-top: 16px; }
+.anchor-payload .evidence-value-expanded code { white-space: pre-wrap; }
+.anchor-panel .evidence-search { margin: 24px 0 12px; }
+.anchor-result { border-left: 1px solid var(--accent); padding: 18px 22px; margin-top: 26px; }
+.anchor-result strong { display: block; margin-bottom: 16px; }

@@ -2,9 +2,11 @@ from typing import Any
 from uuid import uuid4
 
 from app.agents.evidence import AgentEvidence
+from app.agents.groq_model import GroqClient
 from app.agents.ollama import BALANCE_TOOL, OllamaClient
 from app.agents.policy import PolicyEngine
 from app.agents.tools import execute_tool
+from app.core.config import settings
 from app.schemas.events import EventStatus, EventType
 from app.services.recorder import EventRecorder
 
@@ -18,11 +20,13 @@ class SecureExecutionController:
     def __init__(
         self,
         recorder: EventRecorder,
-        model: OllamaClient | None = None,
+        model: OllamaClient | GroqClient | None = None,
         policy: PolicyEngine | None = None,
     ):
         self.recorder = recorder
-        self.model = model or OllamaClient()
+        self.model = model or (
+            GroqClient() if settings.model_provider == "groq" else OllamaClient()
+        )
         self.policy = policy or PolicyEngine()
 
     async def run(

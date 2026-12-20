@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  serverExternalPackages: ["@gear-js/api", "sails-js"],
+  outputFileTracingIncludes: {
+    "/vara": ["./src/lib/blackbox/blackbox.idl", "./node_modules/sails-js/**/*.wasm"],
+    "/evidence": ["./src/lib/blackbox/blackbox.idl", "./node_modules/sails-js/**/*.wasm"],
+  },
   cacheComponents: false,
   partialPrefetching: false,
   turbopack: {

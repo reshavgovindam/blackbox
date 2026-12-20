@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from app.api.agents import router as agents_router
 from app.api.events import router as events_router
 from app.api.executions import router as executions_router
+from app.api.identity import router as identity_router
 from app.api.integrity import router as integrity_router
 from app.core.auth import require_api_token
 from app.core.config import settings
@@ -55,3 +56,5 @@ async def health():
 app.include_router(integrity_router)
 
 app.include_router(agents_router)
+
+app.include_router(identity_router)

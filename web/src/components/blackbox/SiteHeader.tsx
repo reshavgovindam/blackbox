@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { requireWorkspace } from "@/lib/blackbox/identity";
+import { signOut } from "@/app/workspace/actions";
 
 const routes = [
   { href: "/", name: "Anatomy" },
@@ -9,11 +11,12 @@ const routes = [
   { href: "/vara", name: "Vara" },
 ];
 
-export default function SiteHeader({
+export default async function SiteHeader({
   current,
 }: {
   current: string;
 }) {
+  const { workspace } = await requireWorkspace();
   return (
     <header className="masthead shared-masthead">
       <Link href="/" className="wordmark">◈ BLACKBOX</Link>
@@ -30,7 +33,10 @@ export default function SiteHeader({
         ))}
       </nav>
 
-      <span className="live-label">LOCAL DEVELOPMENT</span>
+      <div className="workspace-account">
+        <Link href="/workspace">{workspace.name} · {workspace.role}</Link>
+        <form action={signOut}><button type="submit">Sign out</button></form>
+      </div>
     </header>
   );
 }

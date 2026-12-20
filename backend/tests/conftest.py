@@ -41,7 +41,11 @@ async def db_session(session_factory):
 
 
 @pytest_asyncio.fixture
-async def api_client(session_factory):
+async def api_client(session_factory, monkeypatch):
+    # Original SDK and API tests exercise the explicit local compatibility mode.
+    monkeypatch.setenv("BLACKBOX_LEGACY_LOCAL", "1")
+    monkeypatch.setenv("BLACKBOX_ENV", "development")
+    monkeypatch.delenv("BLACKBOX_API_TOKEN", raising=False)
 
     async def override_get_db():
         async with session_factory() as session:

@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.session import get_db
 from app.schemas.events import EventCreate, EventRecord
 from app.services.recorder import EventRecorder
+from app.services.workspace_access import Scope, assert_execution_visible
 
 router = APIRouter(
     prefix="/api/v1/events",
@@ -27,8 +28,14 @@ DatabaseSession = Annotated[
 async def create_event(
     event: EventCreate,
     session: DatabaseSession,
+    scope: Scope,
 ) -> EventRecord:
-    return await EventRecorder(session).record(event)
+    if scope is not None:
+        raise HTTPException(403, "Direct event ingestion is disabled in workspace mode")
+    try:
+        return await EventRecorder(session).record(event)
+    except PermissionError as exc:
+        raise HTTPException(404, "Execution not found") from exc
 
 
 @router.get(
@@ -38,6 +45,7 @@ async def create_event(
 async def get_event(
     event_id: UUID,
     session: DatabaseSession,
+    scope: Scope,
 ) -> EventRecord:
     record = await EventRecorder(session).get_event(event_id)
 
@@ -47,4 +55,5 @@ async def get_event(
             detail="Execution event not found",
         )
 
+    await assert_execution_visible(session, scope, record.execution_id)
     return record

@@ -1,10 +1,15 @@
+import EvidenceValue from "@/components/blackbox/EvidenceValue";
+import { evidenceTime } from "@/lib/blackbox/presentation";
+import { requireWorkspace } from "@/lib/blackbox/identity";
 import SiteHeader from "@/components/blackbox/SiteHeader";
 import { getVaraState } from "@/lib/blackbox/vara";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 90;
 export const runtime = "nodejs";
 
 export default async function VaraFoundry() {
+  await requireWorkspace();
   const state = await getVaraState().catch(() => null);
 
   return (
@@ -47,7 +52,7 @@ export default async function VaraFoundry() {
                 <div className="foundry-metrics">
                   <div>
                     <small>COMMITMENTS</small>
-                    <strong>{state.total_commitments}</strong>
+                    <strong>{state.total_commitments === "0" ? "None yet" : state.total_commitments}</strong>
                   </div>
 
                   <div>
@@ -61,13 +66,13 @@ export default async function VaraFoundry() {
                   <dd>{state.network}</dd>
 
                   <dt>Program ID</dt>
-                  <dd>{state.program_id}</dd>
+                  <dd><EvidenceValue value={state.program_id} label="program ID" /></dd>
 
                   <dt>Program owner</dt>
-                  <dd>{state.owner}</dd>
+                  <dd><EvidenceValue value={state.owner} label="owner address" /></dd>
 
                   <dt>Last queried</dt>
-                  <dd>{state.checked_at}</dd>
+                  <dd><EvidenceValue value={state.checked_at} label="timestamp" preview={evidenceTime(state.checked_at)} /></dd>
                 </dl>
               </>
             ) : (
