@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getTimeline, getIntegrity } from "./api";
 import type { IntegrityReport } from "./schemas";
 
-export const registryProgram = "0xc59f99535e16ac3cacb0cff8c09e009ab869fd90530a7aa1fea90b27ea77b865";
+export const registryProgram = "0x26fba303e6ca71a5467330ed1c94fa19137757e61036cb11393c3071fea60354";
 
 function eligible(report: IntegrityReport) {
   return report.status === "consistent" && report.total_events > 0 &&

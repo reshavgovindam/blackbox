@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { asHex, compareRecord } from "./commitment-compare.mjs";
 
-export const PROGRAM_ID = "0xc59f99535e16ac3cacb0cff8c09e009ab869fd90530a7aa1fea90b27ea77b865";
+export const PROGRAM_ID = "0x26fba303e6ca71a5467330ed1c94fa19137757e61036cb11393c3071fea60354";
 
 async function withRegistry(operation) {
   const api = await GearApi.create({ providerAddress: "wss://rpc.vara.network" });
