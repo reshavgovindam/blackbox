@@ -12,8 +12,8 @@ def validate_environment() -> None:
         raise RuntimeError("Configure a random service credential")
     if os.getenv("BLACKBOX_LEGACY_LOCAL") == "1":
         raise RuntimeError("Legacy access is forbidden")
-    if os.getenv("BLACKBOX_ALLOW_REGISTRATION") == "1":
-        raise RuntimeError("Public registration must remain disabled")
+    if os.getenv("BLACKBOX_ALLOW_REGISTRATION", "0") not in {"0", "1"}:
+        raise RuntimeError("Invalid registration configuration")
     from app.db.postgres import postgres_url
 
     try:
